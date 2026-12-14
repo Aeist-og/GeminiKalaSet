@@ -155,10 +155,13 @@ export class RealCatalogAiService implements ICatalogAiService {
   private apiKey: string | undefined;
 
   constructor() {
+    const env = typeof import.meta !== 'undefined' ? ((import.meta as any).env as Record<string, string | undefined>) || {} : {};
+    const procEnv: Record<string, string | undefined> = typeof process !== 'undefined' ? (process.env as any) || {} : {};
     this.apiKey =
-      process.env.EXPO_PUBLIC_GEMINI_API_KEY ||
-      process.env.GEMINI_API_KEY ||
-      (typeof import.meta !== 'undefined' && (import.meta as any).env?.VITE_GEMINI_API_KEY) ||
+      env.EXPO_PUBLIC_GEMINI_API_KEY ||
+      env.VITE_GEMINI_API_KEY ||
+      procEnv.EXPO_PUBLIC_GEMINI_API_KEY ||
+      procEnv.GEMINI_API_KEY ||
       '';
   }
 
@@ -220,9 +223,9 @@ Return ONLY a valid JSON object matching this schema:
   "suggestedRawMaterialCost": number
 }`;
 
-        // Use gemini-3.5-flash with googleSearch tool for up-to-date craft and GI information
+        // Use gemini-2.5-flash with googleSearch tool for up-to-date craft and GI information
         const response = await ai.models.generateContent({
-          model: 'gemini-3.5-flash',
+          model: 'gemini-2.5-flash',
           contents: prompt,
           config: {
             tools: [{ googleSearch: {} }],

@@ -47,10 +47,13 @@ export class RealSpeechService implements ISpeechService {
   private apiKey: string | undefined;
 
   constructor() {
+    const env = typeof import.meta !== 'undefined' ? ((import.meta as any).env as Record<string, string | undefined>) || {} : {};
+    const procEnv: Record<string, string | undefined> = typeof process !== 'undefined' ? (process.env as any) || {} : {};
     this.apiKey =
-      process.env.EXPO_PUBLIC_GEMINI_API_KEY ||
-      process.env.GEMINI_API_KEY ||
-      (typeof import.meta !== 'undefined' && (import.meta as any).env?.VITE_GEMINI_API_KEY) ||
+      env.EXPO_PUBLIC_GEMINI_API_KEY ||
+      env.VITE_GEMINI_API_KEY ||
+      procEnv.EXPO_PUBLIC_GEMINI_API_KEY ||
+      procEnv.GEMINI_API_KEY ||
       '';
   }
 
@@ -289,7 +292,7 @@ export class RealSpeechService implements ISpeechService {
       const mimeType = audioBlob.type || 'audio/webm';
 
       const response = await ai.models.generateContent({
-        model: 'gemini-3.8-flash',
+        model: 'gemini-2.5-flash',
         contents: [
           {
             parts: [

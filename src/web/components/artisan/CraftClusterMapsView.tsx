@@ -203,17 +203,20 @@ export const CraftClusterMapsView: React.FC = () => {
 
   const handleRunMapsGrounding = async (cluster: CraftClusterInfo) => {
     setMapsGroundingLoading(true);
+    const env = typeof import.meta !== 'undefined' ? ((import.meta as any).env as Record<string, string | undefined>) || {} : {};
+    const procEnv: Record<string, string | undefined> = typeof process !== 'undefined' ? (process.env as any) || {} : {};
     const apiKey =
-      process.env.EXPO_PUBLIC_GEMINI_API_KEY ||
-      process.env.GEMINI_API_KEY ||
-      (typeof import.meta !== 'undefined' && (import.meta as any).env?.VITE_GEMINI_API_KEY) ||
+      env.EXPO_PUBLIC_GEMINI_API_KEY ||
+      env.VITE_GEMINI_API_KEY ||
+      procEnv.EXPO_PUBLIC_GEMINI_API_KEY ||
+      procEnv.GEMINI_API_KEY ||
       '';
 
     if (apiKey) {
       try {
         const ai = new GoogleGenAI({ apiKey });
         const response = await ai.models.generateContent({
-          model: 'gemini-3.5-flash',
+          model: 'gemini-2.5-flash',
           contents: `Verify the authentic geographical cluster, artisan cooperative society, and nearest logistics hub on Google Maps for: ${cluster.name} in ${cluster.location}. Return a brief structured summary for Indian handicraft buyers.`,
           config: {
             tools: [{ googleMaps: {} }],

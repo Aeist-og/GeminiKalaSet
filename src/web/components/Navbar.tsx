@@ -232,12 +232,12 @@ export const Navbar: React.FC = () => {
                           }`}
                         >
                           <div className="flex items-center justify-between gap-2">
-                            <span className="font-bold text-slate-900">{notif.title}</span>
+                            <span className="font-bold text-slate-900">{t(notif.titleEn, notif.titleHi)}</span>
                             <span className="text-[9px] text-slate-400">
                               {new Date(notif.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                             </span>
                           </div>
-                          <p className="text-[11px] text-slate-600 mt-0.5">{notif.message}</p>
+                          <p className="text-[11px] text-slate-600 mt-0.5">{t(notif.messageEn, notif.messageHi)}</p>
                         </div>
                       ))
                     )}

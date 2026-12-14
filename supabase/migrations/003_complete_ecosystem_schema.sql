@@ -124,27 +124,47 @@ ALTER TABLE public.orders ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.order_items ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.account_deletion_requests ENABLE ROW LEVEL SECURITY;
 
--- Permissive policies for dev / demo
+-- Row Level Security policies scoped to authenticated owners
 DROP POLICY IF EXISTS "business_profiles_policy" ON public.business_profiles;
-CREATE POLICY "business_profiles_policy" ON public.business_profiles FOR ALL USING (true) WITH CHECK (true);
+CREATE POLICY "Business users manage own profile" ON public.business_profiles
+  FOR ALL USING (auth.uid() = business_id) WITH CHECK (auth.uid() = business_id);
 
 DROP POLICY IF EXISTS "customer_profiles_policy" ON public.customer_profiles;
-CREATE POLICY "customer_profiles_policy" ON public.customer_profiles FOR ALL USING (true) WITH CHECK (true);
+CREATE POLICY "Customers manage own profile" ON public.customer_profiles
+  FOR ALL USING (auth.uid() = customer_id) WITH CHECK (auth.uid() = customer_id);
 
 DROP POLICY IF EXISTS "favourites_policy" ON public.favourites;
-CREATE POLICY "favourites_policy" ON public.favourites FOR ALL USING (true) WITH CHECK (true);
+CREATE POLICY "Users manage own favourites" ON public.favourites
+  FOR ALL USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id);
 
 DROP POLICY IF EXISTS "carts_policy" ON public.carts;
-CREATE POLICY "carts_policy" ON public.carts FOR ALL USING (true) WITH CHECK (true);
+CREATE POLICY "Users manage own cart" ON public.carts
+  FOR ALL USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id);
 
 DROP POLICY IF EXISTS "cart_items_policy" ON public.cart_items;
-CREATE POLICY "cart_items_policy" ON public.cart_items FOR ALL USING (true) WITH CHECK (true);
+CREATE POLICY "Users manage own cart items" ON public.cart_items
+  FOR ALL USING (
+    EXISTS (SELECT 1 FROM public.carts WHERE carts.id = cart_items.cart_id AND carts.user_id = auth.uid())
+  )
+  WITH CHECK (
+    EXISTS (SELECT 1 FROM public.carts WHERE carts.id = cart_items.cart_id AND carts.user_id = auth.uid())
+  );
 
 DROP POLICY IF EXISTS "orders_policy" ON public.orders;
-CREATE POLICY "orders_policy" ON public.orders FOR ALL USING (true) WITH CHECK (true);
+CREATE POLICY "Customers manage own orders" ON public.orders
+  FOR ALL USING (auth.uid() = customer_id) WITH CHECK (auth.uid() = customer_id);
 
 DROP POLICY IF EXISTS "order_items_policy" ON public.order_items;
-CREATE POLICY "order_items_policy" ON public.order_items FOR ALL USING (true) WITH CHECK (true);
+CREATE POLICY "Order participants view order items" ON public.order_items
+  FOR SELECT USING (
+    auth.uid() = artisan_id OR
+    EXISTS (SELECT 1 FROM public.orders WHERE orders.id = order_items.order_id AND orders.customer_id = auth.uid())
+  );
+CREATE POLICY "Customers insert own order items" ON public.order_items
+  FOR INSERT WITH CHECK (
+    EXISTS (SELECT 1 FROM public.orders WHERE orders.id = order_items.order_id AND orders.customer_id = auth.uid())
+  );
 
 DROP POLICY IF EXISTS "account_deletion_requests_policy" ON public.account_deletion_requests;
-CREATE POLICY "account_deletion_requests_policy" ON public.account_deletion_requests FOR ALL USING (true) WITH CHECK (true);
+CREATE POLICY "Users manage own deletion requests" ON public.account_deletion_requests
+  FOR ALL USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id);

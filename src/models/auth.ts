@@ -5,7 +5,7 @@ export interface UserProfile {
   fullName: string;
   phone: string;
   role: UserRole;
-  languagePreference: 'en' | 'hi';
+  languagePreference: 'en' | 'hi' | 'gu' | 'ta' | 'te' | 'mr' | 'bn' | 'kn' | 'ml' | 'pa' | 'or';
   avatarUrl: string | null;
   createdAt: string;
   updatedAt: string;

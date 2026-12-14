@@ -45,7 +45,7 @@ export const KalaChannelView: React.FC = () => {
   // New post form state
   const [newCaption, setNewCaption] = useState('');
   const [newCraftType, setNewCraftType] = useState('Handloom Weaving');
-  const [newStoryType, setNewStoryType] = useState<'workshop_live' | 'craft_story' | 'behind_scenes'>('workshop_live');
+  const [newStoryType, setNewStoryType] = useState<'workshop_live' | 'craft_story' | 'behind_the_scenes'>('workshop_live');
   const [newMediaUri, setNewMediaUri] = useState('https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4');
   const [mediaFileName, setMediaFileName] = useState<string>('');
 
@@ -390,7 +390,7 @@ export const KalaChannelView: React.FC = () => {
                 >
                   <option value="workshop_live">Workshop Live</option>
                   <option value="craft_story">Heritage Craft Story</option>
-                  <option value="behind_scenes">Behind the Scenes</option>
+                  <option value="behind_the_scenes">Behind the Scenes</option>
                 </select>
               </div>
 

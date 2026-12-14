@@ -1,4 +1,4 @@
-const assert = require('assert');
+import assert from 'node:assert/strict';
 
 // 1. Verify pricing calculations logic
 function calculatePricing(p, existing) {

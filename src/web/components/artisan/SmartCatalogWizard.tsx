@@ -683,6 +683,7 @@ export const SmartCatalogWizard: React.FC = () => {
                         featureCorrectLighting,
                         featureAutoCrop,
                         featureAngleCorrection,
+                        featurePureCutout,
                         activeStudioPreset,
                         customBackdropColor,
                         customBackdropImage

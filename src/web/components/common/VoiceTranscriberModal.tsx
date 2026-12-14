@@ -114,8 +114,15 @@ export const VoiceTranscriberModal: React.FC<VoiceTranscriberModalProps> = ({
     if (!transcript.trim()) return;
     setIsExtracting(true);
     try {
-      const structured = await catalogAiService.extractCraftFromVoice(transcript);
-      setExtractedDetails(structured);
+      const result = await catalogAiService.extractCatalogInfo(transcript, selectedLang);
+      if (result.success && result.info) {
+        setExtractedDetails({
+          productName: result.info.titleEn || result.info.craftType || 'Handcrafted Artifact',
+          category: result.info.category || 'Handicrafts',
+          materialsUsed: result.info.material ? [result.info.material] : [],
+          basePrice: result.suggestedRawMaterialCost ? result.suggestedRawMaterialCost * 2 : undefined,
+        });
+      }
     } catch (err) {
       console.warn('AI Extraction error:', err);
     } finally {

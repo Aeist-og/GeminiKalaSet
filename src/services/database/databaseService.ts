@@ -2106,7 +2106,7 @@ export class DatabaseService {
 
             // Mirror into local storage
             const cartsMap = await this.getLocalItem<Record<string, Cart>>(STORAGE_KEYS.CARTS, {});
-            const localCart = cartsMap[userId] || {
+            const localCart: Cart = cartsMap[userId] || {
               id: cart.id,
               userId,
               items: [],
